@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        import {
+
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            setPersistence,
+            browserLocalPersistence,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        import {
+            getFirestore,
+            serverTimestamp,
+            doc,
+            setDoc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-ybiCw6OfR2lC8hjOxQma3CSQarSR4Vk",
+            authDomain: "royal-shop-web.firebaseapp.com",
+            projectId: "royal-shop-web",
+            storageBucket: "royal-shop-web.firebasestorage.app",
+            messagingSenderId: "806813412566",
+            appId: "1:806813412566:web:008e8d83a8ff51751e2d77"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        (async () => {
+            await setPersistence(auth, browserLocalPersistence);
+            console.log("Firebase persistence ready");
+        })();
+
+
+
+
+        window.firestoreDB = db;
+
+
+        // expose globally (for next steps)
+        window.firebaseAuth = auth;
+
+        // Expose signOut globally
+        window.signOutUser = async function () {
+            try {
+                await signOut(auth);
+                return true;
+            } catch (error) {
+                console.error("Logout error:", error);
+                return false;
+            }
+        };
+
+        // Signup function
+        window.signupUser = async function (email, password) {
+            try {
+                const userCredential = await createUserWithEmailAndPassword(
+                    window.firebaseAuth,
+                    email,
+                    password
+                );
+                return { success: true, user: userCredential.user };
+            } catch (error) {
+                return { success: false, message: error.message };
+            }
+        };
+
+        // Login function
+        window.loginUser = async function (email, password) {
+            try {
+                const userCredential = await signInWithEmailAndPassword(
+                    window.firebaseAuth,
+                    email,
+                    password
+                );
+                return { success: true, user: userCredential.user };
+            } catch (error) {
+                return { success: false, message: error.message };
+            }
+        };
+
+        onAuthStateChanged(window.firebaseAuth, async (user) => {
+            if (user) {
+                const snap = await getDoc(doc(window.firestoreDB, "users", user.uid));
+                if (snap.exists()) {
+                    const userData = snap.data();
+                    // Ensure global function exists before calling
+                    if (window.updateUserUI) window.updateUserUI(userData);
+                } else {
+                    // Fallback if no user doc exists yet
+                    if (window.updateUserUI) window.updateUserUI({ name: user.email, email: user.email });
+                }
+            } else {
+                if (window.resetUserUI) window.resetUserUI();
+            }
+        });
+
+
+        window.createUserProfile = async function (user, name, phone) {
+            try {
+                await setDoc(doc(window.firestoreDB, "users", user.uid), {
+                    uid: user.uid,
+                    name: name,
+                    email: user.email,
+                    phone: phone || '',
+                    createdAt: new Date()
+                });
+                return true;
+            } catch (err) {
+                console.error(err);
+                return false;
+            }
+        };
+
+// Firebase auth state listener - THIS IS CRITICAL
+onAuthStateChanged(window.firebaseAuth, async (user) => {
+    console.log("Auth state changed detected:", user ? "User logged in" : "No user");
+    
+    if (user) {
+        console.log("User ID:", user.uid, "Email:", user.email);
+        
+        // Try to get user data from Firestore
+        try {
+            const snap = await getDoc(doc(window.firestoreDB, "users", user.uid));
+            if (snap.exists()) {
+                const userData = snap.data();
+                console.log("User data found:", userData);
+                // Update UI immediately
+                window.updateUIForLoggedInUser(user);
+            } else {
+                console.log("No user doc found, using basic info");
+                window.updateUIForLoggedInUser(user);
+            }
+        } catch (error) {
+            console.error("Error fetching user data:", error);
+            // Fallback: update UI with basic user info
+            window.updateUIForLoggedInUser(user);
+        }
+    } else {
+        console.log("No user logged in");
+        window.resetUIForLoggedOutUser();
+    }
+});
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO Meta Tags -->
+    <title>ROYAL SHOP | Premium E-commerce Store</title>
+    <meta name="description"
+        content="ROYAL SHOP - Your premium destination for electronics, fashion, home goods, and more. Experience luxury shopping with modern design.">
+    <meta name="keywords" content="ecommerce, shopping, electronics, fashion, home goods, premium, luxury">
+    <meta name="author" content="ROYAL SHOP">
+
+    <!-- Open Graph Tags for Social Media -->
+    <meta property="og:title" content="ROYAL SHOP | Premium E-commerce Store">
+    <meta property="og:description" content="Experience luxury shopping with modern design at ROYAL SHOP.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://royal-shop.com">
+    <meta property="og:image" content="https://royal-shop.com/images/og-image.jpg">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.1.1/build/css/intlTelInput.min.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'royal-blue': '#0056b3',
+                        'royal-gold': '#D4AF37'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .dark ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Lazy loading image placeholder */
+        .image-placeholder {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        .dark .image-placeholder {
+            background: linear-gradient(90deg, #2d3748 25%, #4a5568 50%, #2d3748 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Bottom navigation for mobile */
+        @media (max-width: 768px) {
+            .bottom-nav {
+                box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            }
+
+            .dark .bottom-nav {
+                box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.4);
+            }
+
+            .content-padding {
+                padding-bottom: 80px;
+            }
+
+            /* Mobile-specific product card adjustments */
+            .product-card-content {
+                padding: 12px;
+            }
+
+            .product-title {
+                font-size: 0.875rem;
+                line-height: 1.25rem;
+                margin-bottom: 8px;
+                min-height: 2.5rem;
+            }
+
+            .product-price {
+                font-size: 1rem;
+            }
+        }
+
+        /* Category scrollbar hide */
+        .category-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .category-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Dynamic color classes */
+        .dynamic-primary {
+            color: #0056b3;
+            /* Royal Blue for light mode */
+        }
+
+        .dark .dynamic-primary {
+            color: #D4AF37;
+            /* Gold for dark mode */
+        }
+
+        .dynamic-bg-primary {
+            background-color: #0056b3;
+            /* Royal Blue for light mode */
+        }
+
+        .dark .dynamic-bg-primary {
+            background-color: #D4AF37;
+            /* Gold for dark mode */
+        }
+
+        .dynamic-border-primary {
+            border-color: #0056b3;
+            /* Royal Blue for light mode */
+        }
+
+        .dark .dynamic-border-primary {
+            border-color: #D4AF37;
+            /* Gold for dark mode */
+        }
+
+        .dynamic-ring-primary {
+            --tw-ring-color: #0056b3;
+            /* Royal Blue for light mode */
+        }
+
+        .dark .dynamic-ring-primary {
+            --tw-ring-color: #D4AF37;
+            /* Gold for dark mode */
+        }
+
+        /* Product card responsive fixes */
+        .product-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-image-container {
+            height: 180px;
+            overflow: hidden;
+        }
+
+        @media (min-width: 640px) {
+            .product-image-container {
+                height: 200px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .product-image-container {
+                height: 220px;
+            }
+        }
+
+        /* Product badge styles */
+        .product-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .badge-new {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .badge-sale {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .badge-hot {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        /* Product image hover effect */
+        .product-card:hover .product-image-container img {
+            transform: scale(1.1);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .product-image-container img {
+            transition: transform 0.3s ease-in-out;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Star rating styles */
+        .star-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .star-rating svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .star-filled {
+            fill: #fbbf24;
+            color: #fbbf24;
+        }
+
+        .star-empty {
+            fill: #d1d5db;
+            color: #d1d5db;
+        }
+
+        .rating-text {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-left: 4px;
+        }
+
+        .dark .rating-text {
+            color: #9ca3af;
+        }
+
+        /* Responsive button sizes */
+        .add-to-cart-btn {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 640px) {
+            .add-to-cart-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .add-to-cart-btn {
+                padding: 0.625rem 1.25rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Line clamp for product titles */
+        .line-clamp-2 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            /* Standard property for compatibility */
+        }
+
+        /* Hero section with sliding background */
+        .hero-slider {
+            position: relative;
+            overflow: hidden;
+            height: 500px;
+        }
+
+        .hero-slides {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+        }
+
+        .hero-slide:nth-child(1) {
+            background-image: url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+        }
+
+        .hero-slide:nth-child(2) {
+            background-image: url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+        }
+
+        .hero-slide:nth-child(3) {
+            background-image: url('https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+        }
+
+        .hero-slide:nth-child(4) {
+            background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            background-color: rgba(0, 0, 0, 0.5);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-slider {
+                height: 400px;
+            }
+        }
+
+        /* Drawer/Sidebar Styles */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease-in-out;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .dark .drawer {
+            background-color: #1f2937;
+        }
+
+        .drawer.open {
+            right: 0;
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+            z-index: 999;
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .wishlist-icon.active {
+            fill: #ef4444 !important;
+            color: #ef4444 !important;
+        }
+
+        /* Product Badges */
+        .product-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            z-index: 10;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-new {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .badge-sale {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .badge-hot {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        /* Star Ratings */
+        .star-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            margin-top: 4px;
+        }
+
+        .star {
+            color: #fbbf24;
+            width: 14px;
+            height: 14px;
+        }
+
+        .star-empty {
+            color: #d1d5db;
+        }
+
+        .rating-text {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-left: 4px;
+        }
+
+        .dark .rating-text {
+            color: #9ca3af;
+        }
+
+        /* Product Image Hover Effect */
+        .product-image-container {
+            overflow: hidden;
+        }
+
+        .product-image-container img {
+            transition: transform 0.5s ease;
+        }
+
+        .product-card:hover .product-image-container img {
+            transform: scale(1.1);
+        }
+
+        /* Features Bar */
+        .features-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .dark .features-bar {
+            background: linear-gradient(135deg, #4c1d95 0%, #581c87 100%);
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Testimonials */
+        .testimonial-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .testimonial-card {
+            background: #1f2937;
+        }
+
+        /* Brands Slider */
+        .brands-slider {
+            display: flex;
+            animation: scroll 20s linear infinite;
+        }
+
+        .brand-logo {
+            flex-shrink: 0;
+            width: 150px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: grayscale(100%);
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+
+        .brand-logo:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+
+        /* Base wrapper */
+        .iti {
+            display: block;
+            width: 100%;
+            position: relative;
+        }
+
+        .iti input {
+            width: 100%;
+            padding-left: 55px;
+            /* space for flag inside input */
+            box-sizing: border-box;
+        }
+
+        /* Input field (light mode) */
+        #userPhone.iti {
+            background-color: #ffffff;
+            color: #111827;
+        }
+
+        /* Selected flag container */
+        .iti__selected-flag {
+            background-color: #ffffff;
+            /* White for light mode */
+        }
+
+        /* Country list dropdown (light mode) */
+        .iti__country-list {
+            background-color: #ffffff;
+            color: #111827;
+        }
+
+        /* Country hover (light mode) */
+        .iti__country:hover {
+            background-color: #f3f4f6;
+            /* Light gray hover */
+        }
+
+        /* Search box in dropdown */
+        .iti__country-list .iti__search-box input {
+            background-color: #ffffff;
+            color: #111827;
+            border-color: #d1d5db;
+        }
+
+        /* Dark mode */
+        .dark #userPhone.iti {
+            background-color: #374151;
+            /* dark:bg-gray-700 */
+            color: #f3f4f6;
+        }
+
+        .dark .iti__selected-flag {
+            background-color: #374151;
+        }
+
+        .dark .iti__country-list {
+            background-color: #374151;
+            color: #f3f4f6;
+        }
+
+        .dark .iti__country:hover {
+            background-color: #4b5563;
+            /* dark hover */
+        }
+
+        .dark .iti__country-list .iti__search-box input {
+            background-color: #374151;
+            color: #f3f4f6;
+            border-color: #4b5563;
+        }
+
+        .iti__flag-container {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            /* padding from left */
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+
+        /* 4. Selected flag background match input */
+        .iti__selected-flag {
+            background-color: inherit;
+            /* take input bg */
+        }
+
+        /* 5. Dropdown list styling (optional) */
+        .iti__country-list {
+            z-index: 1000;
+        }
+
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .drawer {
+                max-width: 100%;
+            }
+        }
+
+        /* Profile button logged-in state */
+.profile-btn.logged-in {
+    background-color: #10b981 !important;
+}
+
+.profile-btn.logged-in svg {
+    color: white !important;
+}
+
+.dark .profile-btn.logged-in {
+    background-color: #059669 !important;
+}
+    </style>
+</head>
+
+<body class="font-inter bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 bg-white dark:bg-gray-800 shadow-md transition-colors duration-300">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-poppins font-bold dynamic-primary">
+                           <h1 class="text-xl sm:text-2xl font-poppins font-bold dynamic-primary flex items-center">
+        <span class="mr-1 mb-1.5 ">👑</span> <!-- align-middle instead of align-sub -->
+        ROYAL SHOP
+    </h1>
+</a>
+                    </h1>
+                </div>
+
+                <!-- Search Bar - Hidden on mobile, visible on medium+ screens -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-6">
+                    <div class="relative w-full">
+                        <input type="text" id="desktopSearchInput" placeholder="Search for products, brands and more..."
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary">
+                        <button class="absolute right-0 top-0 h-full px-4 dynamic-bg-primary text-white rounded-r-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right side icons -->
+                <div class="flex items-center space-x-6">
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle"
+                        class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 dynamic-primary"
+                            viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 dynamic-primary hidden"
+                            viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                        </svg>
+                    </button>
+
+                    <!-- User Profile Icon - Hidden on mobile, visible on desktop -->
+                    <button id="userProfileBtn"
+                        class="hidden md:flex p-2 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 dynamic-primary" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </button>
+
+                    <!-- Wishlist Icon -->
+                    <button id="wishlistBtn" class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 dynamic-primary" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        <span id="headerWishlistCount"
+                            class="absolute -top-2 -right-2 dynamic-bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- Cart Icon -->
+                    <button id="cartBtn" class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 dynamic-primary" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span id="headerCartCount"
+                            class="absolute -top-2 -right-2 dynamic-bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="mt-3 md:hidden">
+                <div class="relative">
+                    <input type="text" id="mobileSearchInput" placeholder="Search for products..."
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary">
+                    <button class="absolute right-0 top-0 h-full px-4 dynamic-bg-primary text-white rounded-r-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content-padding">
+        <!-- Hero Section with Sliding Background -->
+        <section class="hero-slider relative">
+            <div class="hero-slides">
+                <div class="hero-slide active"></div>
+                <div class="hero-slide"></div>
+                <div class="hero-slide"></div>
+                <div class="hero-slide"></div>
+            </div>
+
+            <div class="hero-content">
+                <div class="container mx-auto px-4">
+                    <div class="max-w-3xl mx-auto">
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-poppins font-bold mb-4 text-white">Premium
+                            Shopping Experience</h2>
+                        <p class="text-lg sm:text-xl mb-8 text-white opacity-90">Discover exclusive collections with
+                            royal quality and modern design. Limited time offers on premium products.</p>
+                        <button
+                            class="bg-white dynamic-primary font-semibold py-3 px-6 sm:px-8 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition duration-300 text-sm sm:text-base">
+                            Shop Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="py-10">
+            <div class="container mx-auto px-4">
+                <h3 class="text-2xl font-poppins font-bold mb-6">Shop by Category</h3>
+                <div class="category-scroll flex space-x-4 sm:space-x-6 overflow-x-auto pb-4">
+                    <!-- Electronics -->
+                    <div class="flex-shrink-0 w-24 sm:w-32">
+                        <div
+                            class="bg-gray-100 dark:bg-gray-800 rounded-xl p-4 sm:p-5 text-center hover:shadow-lg transition-shadow cursor-pointer">
+                            <div
+                                class="bg-white dark:bg-gray-700 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 dynamic-primary"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                </svg>
+                            </div>
+                            <span class="font-medium text-sm sm:text-base">Electronics</span>
+                        </div>
+                    </div>
+
+                    <!-- Fashion -->
+                    <div class="flex-shrink-0 w-24 sm:w-32">
+                        <div
+                            class="bg-gray-100 dark:bg-gray-800 rounded-xl p-4 sm:p-5 text-center hover:shadow-lg transition-shadow cursor-pointer">
+                            <div
+                                class="bg-white dark:bg-gray-700 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 dynamic-primary"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </div>
+                            <span class="font-medium text-sm sm:text-base">Fashion</span>
+                        </div>
+                    </div>
+
+                    <!-- Home -->
+                    <div class="flex-shrink-0 w-24 sm:w-32">
+                        <div
+                            class="bg-gray-100 dark:bg-gray-800 rounded-xl p-4 sm:p-5 text-center hover:shadow-lg transition-shadow cursor-pointer">
+                            <div
+                                class="bg-white dark:bg-gray-700 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 dynamic-primary"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                </svg>
+                            </div>
+                            <span class="font-medium text-sm sm:text-base">Home</span>
+                        </div>
+                    </div>
+
+                    <!-- Beauty -->
+                    <div class="flex-shrink-0 w-24 sm:w-32">
+                        <div
+                            class="bg-gray-100 dark:bg-gray-800 rounded-xl p-4 sm:p-5 text-center hover:shadow-lg transition-shadow cursor-pointer">
+                            <div
+                                class="bg-white dark:bg-gray-700 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 dynamic-primary"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <span class="font-medium text-sm sm:text-base">Beauty</span>
+                        </div>
+                    </div>
+
+                    <!-- Sports -->
+                    <div class="flex-shrink-0 w-24 sm:w-32">
+                        <div
+                            class="bg-gray-100 dark:bg-gray-800 rounded-xl p-4 sm:p-5 text-center hover:shadow-lg transition-shadow cursor-pointer">
+                            <div
+                                class="bg-white dark:bg-gray-700 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 dynamic-primary"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </div>
+                            <span class="font-medium text-sm sm:text-base">Sports</span>
+                        </div>
+                    </div>
+
+                    <!-- Books -->
+                    <div class="flex-shrink-0 w-24 sm:w-32">
+                        <div
+                            class="bg-gray-100 dark:bg-gray-800 rounded-xl p-4 sm:p-5 text-center hover:shadow-lg transition-shadow cursor-pointer">
+                            <div
+                                class="bg-white dark:bg-gray-700 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 dynamic-primary"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
+                            </div>
+                            <span class="font-medium text-sm sm:text-base">Books</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Products Section -->
+        <section class="py-10">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-2xl font-poppins font-bold">Featured Products</h3>
+                    <button class="dynamic-primary font-medium hover:underline text-sm sm:text-base">View All</button>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <!-- Product 1 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Premium Wireless Headphones with Noise Cancellation Wireless Headphones Electronics">
+                        <div class="product-image-container relative image-placeholder">
+                            <span class="product-badge badge-new">New</span>
+                            <!-- Product Image (Lazy Loaded) -->
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'%3EProduct Image%3C/text%3E%3C/svg%3E"
+                                alt="Wireless Headphones" class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="1" data-product="Wireless Headphones" data-price="149.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Premium Wireless Headphones with Noise
+                                Cancellation</h4>
+                            <div class="star-rating">
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star star-empty" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span class="rating-text">(4.5)</span>
+                            </div>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$149.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Wireless Headphones" data-product-id="1" data-price="149.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Product 2 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Smart Watch with Health Monitoring GPS Watch Electronics">
+                        <div class="product-image-container relative image-placeholder">
+                            <span class="product-badge badge-hot">Hot</span>
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'%3EProduct Image%3C/text%3E%3C/svg%3E"
+                                alt="Smart Watch" class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="2" data-product="Smart Watch" data-price="199.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Smart Watch with Health Monitoring & GPS
+                            </h4>
+                            <div class="star-rating">
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <svg class="star" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span class="rating-text">(5.0)</span>
+                            </div>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$199.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Smart Watch" data-product-id="2" data-price="199.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Product 3 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Ultra-Thin Laptop 16GB RAM 1TB SSD Laptop Computer Electronics">
+                        <div class="product-image-container relative image-placeholder">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'%3EProduct Image%3C/text%3E%3C/svg%3E"
+                                alt="Laptop" class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="3" data-product="Laptop" data-price="1249.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Ultra-Thin Laptop with 16GB RAM & 1TB SSD
+                            </h4>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$1,249.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Laptop" data-product-id="3" data-price="1249.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Product 4 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Premium Running Shoes Advanced Cushioning Running Shoes Sports Fashion">
+                        <div class="product-image-container relative image-placeholder">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'%3EProduct Image%3C/text%3E%3C/svg%3E"
+                                alt="Running Shoes" class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="4" data-product="Running Shoes" data-price="89.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Premium Running Shoes with Advanced
+                                Cushioning</h4>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$89.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Running Shoes" data-product-id="4" data-price="89.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Product 5 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Automatic Coffee Maker Grinder Coffee Maker Home">
+                        <div class="product-image-container relative image-placeholder">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'%3EProduct Image%3C/text%3E%3C/svg%3E"
+                                alt="Coffee Maker" class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="5" data-product="Coffee Maker" data-price="129.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Automatic Coffee Maker with Grinder</h4>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$129.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Coffee Maker" data-product-id="5" data-price="129.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Product 6 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Portable Wireless Speaker 360 Sound Speaker Electronics Audio">
+                        <div class="product-image-container relative image-placeholder">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'%3EProduct Image%3C/text%3E%3C/svg%3E"
+                                alt="Wireless Speaker" class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="6" data-product="Wireless Speaker" data-price="79.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Portable Wireless Speaker with 360° Sound
+                            </h4>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$79.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Wireless Speaker" data-product-id="6" data-price="79.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Product 7 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Next-Gen Gaming Console 4K HDR Gaming Console Electronics Games">
+                        <div class="product-image-container relative image-placeholder">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'%3EProduct Image%3C/text%3E%3C/svg%3E"
+                                alt="Gaming Console" class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="7" data-product="Gaming Console" data-price="499.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Next-Gen Gaming Console with 4K HDR</h4>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$499.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Gaming Console" data-product-id="7" data-price="499.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Product 8 -->
+                    <article
+                        class="product-card bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-shadow overflow-hidden"
+                        data-searchable="Latest Smartphone Triple Camera 5G Smartphone Phone Electronics">
+                        <div class="product-image-container relative image-placeholder">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox="
+                                0 0 400 300"%3E%3Crect width='400' height='300' fill='%23f0f0f0' /%3E%3Ctext x='50%25'
+                                y='50%25' font-family='Arial' font-size='16' text-anchor='middle' fill='%23999'
+                                %3EProduct Image%3C/text%3E%3C/svg%3E" alt="Smartphone"
+                                class="w-full h-full object-cover lazy" loading="lazy">
+                            <button
+                                class="wishlist-btn absolute top-2 right-2 p-2 bg-white dark:bg-gray-800 rounded-full shadow-md hover:shadow-lg transition-shadow"
+                                data-product-id="8" data-product="Smartphone" data-price="899.99">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 wishlist-icon"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="product-card-content p-3 sm:p-4 flex flex-col flex-grow">
+                            <h4 class="product-title font-medium line-clamp-2">Latest Smartphone with Triple Camera & 5G
+                            </h4>
+                            <div class="mt-auto flex items-center justify-between">
+                                <p class="product-price dynamic-primary font-bold">$899.99</p>
+                                <button
+                                    class="add-to-cart-btn add-to-cart dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                                    data-product="Smartphone" data-product-id="8" data-price="899.99">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Brands Section -->
+        <section class="py-12 bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4">
+                <h3 class="text-2xl font-poppins font-bold text-center mb-8">Trusted Brands</h3>
+                <div class="overflow-hidden">
+                    <div class="brands-slider">
+                        <!-- Brand logos will be duplicated for infinite scroll effect -->
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">APPLE</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">SAMSUNG</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">NIKE</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">SONY</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">ADIDAS</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">MICROSOFT</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">APPLE</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">SAMSUNG</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">NIKE</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">SONY</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">ADIDAS</span></div>
+                        <div class="brand-logo"><span class="text-2xl font-bold text-gray-400">MICROSOFT</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Testimonials Section -->
+        <section class="py-16">
+            <div class="container mx-auto px-4">
+                <h3 class="text-2xl md:text-3xl font-poppins font-bold text-center mb-12">What Our Customers Say</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Testimonial 1 -->
+                    <div class="testimonial-card">
+                        <div class="flex items-center mb-4">
+                            <div
+                                class="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                SM
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-semibold text-gray-800 dark:text-white">Sarah Mitchell</h4>
+                                <div class="flex items-center">
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">"Amazing quality and fast delivery! The
+                            products exceeded my expectations. Highly recommended!"</p>
+                    </div>
+
+                    <!-- Testimonial 2 -->
+                    <div class="testimonial-card">
+                        <div class="flex items-center mb-4">
+                            <div
+                                class="w-12 h-12 bg-gradient-to-br from-blue-400 to-cyan-400 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                JD
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-semibold text-gray-800 dark:text-white">John Davis</h4>
+                                <div class="flex items-center">
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">"Best shopping experience! Great customer
+                            service and the products are exactly as described. Will shop again!"</p>
+                    </div>
+
+                    <!-- Testimonial 3 -->
+                    <div class="testimonial-card">
+                        <div class="flex items-center mb-4">
+                            <div
+                                class="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-400 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                EW
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-semibold text-gray-800 dark:text-white">Emily Wilson</h4>
+                                <div class="flex items-center">
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <svg class="star star-empty w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">"Love the quality and selection! Fast
+                            shipping and everything arrived in perfect condition. 5 stars!"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Features Bar -->
+    <section class="features-bar py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div class="feature-item justify-center">
+                    <span class="feature-icon">🚚</span>
+                    <div>
+                        <h4 class="font-semibold">Free Shipping</h4>
+                        <p class="text-sm opacity-90">On orders over $100</p>
+                    </div>
+                </div>
+                <div class="feature-item justify-center">
+                    <span class="feature-icon">🛡️</span>
+                    <div>
+                        <h4 class="font-semibold">Secure Payments</h4>
+                        <p class="text-sm opacity-90">100% secure transaction</p>
+                    </div>
+                </div>
+                <div class="feature-item justify-center">
+                    <span class="feature-icon">🔄</span>
+                    <div>
+                        <h4 class="font-semibold">30 Days Easy Return</h4>
+                        <p class="text-sm opacity-90">Hassle-free returns</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 dark:bg-gray-800 py-10 mt-10">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-poppins font-bold dynamic-primary mb-4">ROYAL SHOP</h3>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm sm:text-base">Your premium destination for luxury
+                        shopping. Experience modern design with royal quality.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#"
+                                class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">About
+                                Us</a></li>
+                        <li><a href="contact.html"
+                                class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">Contact</a>
+                        </li>
+                        <li><a href="#"
+                                class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">Privacy
+                                Policy</a></li>
+                        <li><a href="#"
+                                class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">Terms
+                                of Service</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Newsletter</h4>
+                    <p class="text-gray-600 dark:text-gray-300 mb-3 text-sm sm:text-base">Subscribe for exclusive offers
+                        and updates.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Your email"
+                            class="flex-1 px-3 py-2 sm:px-4 sm:py-2 rounded-l-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary text-sm sm:text-base">
+                        <button
+                            class="dynamic-bg-primary text-white px-3 sm:px-4 rounded-r-lg text-sm sm:text-base">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="border-t border-gray-300 dark:border-gray-700 mt-8 pt-8 text-center text-gray-500 dark:text-gray-400 text-sm sm:text-base">
+                <p>&copy; 2026 ROYAL SHOP. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bottom Navigation (Mobile Only) - Home, Categories, Profile -->
+    <nav
+        class="bottom-nav fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 md:hidden z-40">
+        <div class="flex justify-around items-center h-16">
+            <a href="#" class="flex flex-col items-center dynamic-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h5m4 0h5a1 1 0 001-1V10" />
+                </svg>
+                <span class="text-xs mt-1">Home</span>
+            </a>
+
+
+            <a href="#categories" class="flex flex-col items-center text-gray-600 dark:text-gray-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+                <span class="text-xs mt-1">Categories</span>
+            </a>
+
+            <a href="#" id="bottomNavProfileBtn" class="flex flex-col items-center text-gray-600 dark:text-gray-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span class="text-xs mt-1">Profile</span>
+            </a>
+
+        </div>
+    </nav>
+
+    <!-- Admin Login Modal -->
+    <!-- <div id="adminModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-white">Admin Login</h3>
+                <button id="closeModalBtn"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-gray-600 dark:text-gray-300 mb-6">Enter your credentials to access the admin dashboard.</p>
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="username">Username</label>
+                    <input type="text" id="username"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                        placeholder="Enter username" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="password">Password</label>
+                    <input type="password" id="password"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                        placeholder="Enter password" required>
+                </div>
+                <button type="submit"
+                    class="w-full dynamic-bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                    Login
+                </button>
+            </form>
+            <p class="text-center text-gray-500 dark:text-gray-400 mt-4 text-sm">Demo: Use any credentials</p>
+        </div>
+    </div> -->
+
+    <!-- Cart Drawer -->
+    <div id="cartDrawerOverlay" class="drawer-overlay"></div>
+    <div id="cartDrawer" class="drawer dark:bg-gray-800">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Shopping Cart</h2>
+                <button id="closeCartDrawer"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="cartItems" class="space-y-4 mb-6">
+                <!-- Cart items will be dynamically inserted here -->
+            </div>
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-lg font-semibold text-gray-800 dark:text-white">Total:</span>
+                    <span id="cartTotal" class="text-xl font-bold dynamic-primary">$0.00</span>
+                </div>
+                <button id="checkoutBtn"
+                    class="w-full dynamic-bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wishlist Drawer -->
+    <div id="wishlistDrawerOverlay" class="drawer-overlay"></div>
+    <div id="wishlistDrawer" class="drawer dark:bg-gray-800">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Wishlist</h2>
+                <button id="closeWishlistDrawer"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="wishlistItems" class="space-y-4">
+                <!-- Wishlist items will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="userProfileModal"
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-white" id="userModalTitle">Login / Register</h3>
+                <button id="closeUserProfileModalBtn"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-200 dark:border-gray-700 mb-6">
+                <button id="loginTabBtn"
+                    class="flex-1 py-3 text-center font-medium border-b-2 border-royal-blue text-royal-blue dark:border-royal-gold dark:text-royal-gold focus:outline-none">Login</button>
+                <button id="registerTabBtn"
+                    class="flex-1 py-3 text-center font-medium border-b-2 border-transparent text-gray-500 hover:text-royal-blue dark:hover:text-royal-gold focus:outline-none">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="userLoginForm" class="space-y-4">
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="userLoginEmail">Email</label>
+                    <input type="email" id="userLoginEmail"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                        placeholder="Enter your email" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="userLoginPassword">
+                        Password
+                    </label>
+
+                    <div class="relative">
+                        <input type="password" id="userLoginPassword"
+                            class="w-full px-4 py-2 pr-12 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                            placeholder="Enter your password" required />
+
+                        <button type="button" id="toggleLoginPassword"
+                            class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700 dark:hover:text-gray-200">
+                            👁
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full dynamic-bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                    Login
+                </button>
+                <div class="text-center mt-4 text-gray-600 dark:text-gray-300">or continue with</div>
+                <div class="flex justify-center space-x-4 mt-4">
+                    <button type="button"
+                        class="p-3 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="h-6 w-6">
+                    </button>
+
+                    <button type="button"
+                        class="p-3 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple"
+                            class="h-6 w-6">
+                    </button>
+                    <button type="button"
+                        class="p-3 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg"
+                            alt="Facebook" class="h-6 w-6">
+                    </button>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="userRegisterForm" class="space-y-4 hidden">
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="userName">Name</label>
+                    <input type="text" id="userName"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                        placeholder="Enter your name" required>
+                </div>
+                <div class="mb-4">
+                    <label for="useremail" class="block text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                    <input type="email" id="userRegisterEmail" placeholder="Enter your email"
+                        class="w-full px-4 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                        required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="userRegisterPassword">
+                        Password
+                    </label>
+
+                    <div class="relative">
+                        <input type="password" id="userRegisterPassword"
+                            class="w-full px-4 py-2 pr-12 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                            placeholder="Create a password" required />
+
+                        <button type="button" id="toggleRegisterPassword"
+                            class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700 dark:hover:text-gray-200">
+                            👁
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="userPhone">Phone Number</label>
+                    <input type="tel" id="userPhone"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                        placeholder="Enter your phone number" maxlength="10">
+                </div>
+
+                <button type="button" id="getCodeBtn"
+                    class="w-full dynamic-bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity mb-4">
+                    Get Code
+                </button>
+
+                <div class="mb-4 hidden" id="otpDiv">
+                    <label for="userOTP" class="block text-gray-700 dark:text-gray-300 mb-2">Enter OTP</label>
+                    <input type="text" id="userOTP" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                        placeholder="Enter OTP"
+                        class="w-full px-4 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary" />
+                </div>
+                <button type="button" id="resendOtpBtn" onclick="resendOTP()"
+                    class="mt-2 text-sm text-blue-600 hover:underline hidden mb-4">
+                    Resend OTP
+                </button>
+
+                <button type="submit" id="registerBtn"
+                    class="w-full dynamic-bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                    Register
+                </button>
+                <p class="text-center text-gray-600 dark:text-gray-300">If you already have an account <a href="#"
+                        id="switchToLogin" class="dynamic-primary font-medium hover:underline">login now</a>.</p>
+
+                <div class="text-center mt-4 text-gray-600 dark:text-gray-300">or continue with</div>
+                <div class="flex justify-center space-x-4 mt-4">
+                    <button type="button"
+                        class="p-3 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="h-6 w-6">
+                    </button>
+
+                    <button type="button"
+                        class="p-3 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple"
+                            class="h-6 w-6">
+                    </button>
+                    <button type="button"
+                        class="p-3 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg"
+                            alt="Facebook" class="h-6 w-6">
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+
+        // Check for saved theme preference or default to light
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        // Apply the saved theme on page load
+        if (currentTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+        }
+
+        // Toggle theme on button click
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                localStorage.setItem('theme', 'light');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+
+        // Cart State Management with localStorage
+        const CART_STORAGE_KEY = 'royal_shop_cart';
+
+        // Get cart from localStorage
+        function getCart() {
+            const cartData = localStorage.getItem(CART_STORAGE_KEY);
+            return cartData ? JSON.parse(cartData) : [];
+        }
+
+        // Save cart to localStorage
+        function saveCart(cart) {
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        }
+
+        // Update cart count badges
+        function updateCartCount() {
+            const cart = getCart();
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            const headerCartCount = document.getElementById('headerCartCount');
+
+            if (headerCartCount) {
+                headerCartCount.textContent = totalItems;
+            }
+        }
+
+        // Add product to cart
+        function addToCart(productId, productName, price) {
+            const cart = getCart();
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                // If product already in cart, increase quantity
+                existingItem.quantity += 1;
+            } else {
+                // Add new product to cart
+                cart.push({
+                    id: productId,
+                    name: productName,
+                    price: parseFloat(price),
+                    quantity: 1
+                });
+            }
+
+            saveCart(cart);
+            updateCartCount();
+            if (cartDrawer && cartDrawer.classList.contains('open')) {
+                renderCartDrawer();
+            }
+        }
+
+        // Initialize cart on page load
+        function initCart() {
+            updateCartCount();
+        }
+
+        // Add to Cart functionality
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function () {
+                const productId = this.getAttribute('data-product-id');
+                const productName = this.getAttribute('data-product');
+                const price = this.getAttribute('data-price');
+
+                // Add to cart
+                addToCart(productId, productName, price);
+
+                // Show feedback
+                const originalText = this.textContent;
+                this.textContent = 'Added!';
+                this.classList.add('bg-green-600');
+                this.classList.remove('dynamic-bg-primary');
+
+                setTimeout(() => {
+                    this.textContent = originalText;
+                    this.classList.remove('bg-green-600');
+                    this.classList.add('dynamic-bg-primary');
+                }, 1500);
+
+                console.log(`Added ${productName} to cart`);
+            });
+        });
+
+        // Remove product from cart
+        function removeFromCart(productId) {
+            const cart = getCart();
+            const updatedCart = cart.filter(item => item.id !== productId);
+            saveCart(updatedCart);
+            updateCartCount();
+            renderCartDrawer();
+        }
+
+        // Update product quantity in cart
+        function updateCartQuantity(productId, quantity) {
+            const cart = getCart();
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                if (quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    item.quantity = quantity;
+                    saveCart(cart);
+                    updateCartCount();
+                    renderCartDrawer();
+                }
+            }
+        }
+
+        // Render cart drawer
+        function renderCartDrawer() {
+            const cart = getCart();
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartTotalElement = document.getElementById('cartTotal');
+
+            if (!cartItemsContainer) return;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-center text-gray-500 dark:text-gray-400 py-8">Your cart is empty</p>';
+                if (cartTotalElement) cartTotalElement.textContent = '$0.00';
+                return;
+            }
+
+            let total = 0;
+            cartItemsContainer.innerHTML = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                return `
+                    <div class="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-800 dark:text-white">${item.name}</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">$${item.price.toFixed(2)} × ${item.quantity}</p>
+                            <p class="text-sm font-semibold dynamic-primary mt-1">$${itemTotal.toFixed(2)}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateCartQuantity('${item.id}', ${item.quantity - 1})" class="px-2 py-1 bg-gray-200 dark:bg-gray-600 rounded hover:bg-gray-300 dark:hover:bg-gray-500">-</button>
+                            <span class="px-2">${item.quantity}</span>
+                            <button onclick="updateCartQuantity('${item.id}', ${item.quantity + 1})" class="px-2 py-1 bg-gray-200 dark:bg-gray-600 rounded hover:bg-gray-300 dark:hover:bg-gray-500">+</button>
+                        </div>
+                        <button onclick="removeFromCart('${item.id}')" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900 rounded">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            if (cartTotalElement) {
+                cartTotalElement.textContent = `$${total.toFixed(2)}`;
+            }
+        }
+
+        // Cart Drawer functionality
+        const cartBtn = document.getElementById('cartBtn');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
+        const closeCartDrawer = document.getElementById('closeCartDrawer');
+        function openCartDrawer() {
+            renderCartDrawer();
+            cartDrawer.classList.add('open');
+            cartDrawerOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCartDrawerFunc() {
+            cartDrawer.classList.remove('open');
+            cartDrawerOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        if (cartBtn) {
+            cartBtn.addEventListener('click', openCartDrawer);
+        }
+
+        if (closeCartDrawer) {
+            closeCartDrawer.addEventListener('click', closeCartDrawerFunc);
+        }
+
+        if (cartDrawerOverlay) {
+            cartDrawerOverlay.addEventListener('click', closeCartDrawerFunc);
+        }
+
+        // Make functions global for onclick handlers
+        window.updateCartQuantity = updateCartQuantity;
+        window.removeFromCart = removeFromCart;
+
+        // Wishlist State Management
+        const WISHLIST_STORAGE_KEY = 'royal_shop_wishlist';
+
+        function getWishlist() {
+            const wishlistData = localStorage.getItem(WISHLIST_STORAGE_KEY);
+            return wishlistData ? JSON.parse(wishlistData) : [];
+        }
+
+        function saveWishlist(wishlist) {
+            localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+        }
+
+        function updateWishlistCount() {
+            const wishlist = getWishlist();
+            const headerWishlistCount = document.getElementById('headerWishlistCount');
+            if (headerWishlistCount) {
+                headerWishlistCount.textContent = wishlist.length;
+            }
+        }
+
+        function isInWishlist(productId) {
+            const wishlist = getWishlist();
+            return wishlist.some(item => item.id === productId);
+        }
+
+        function addToWishlist(productId, productName, price) {
+            const wishlist = getWishlist();
+            if (!isInWishlist(productId)) {
+                wishlist.push({
+                    id: productId,
+                    name: productName,
+                    price: parseFloat(price)
+                });
+                saveWishlist(wishlist);
+                updateWishlistCount();
+                updateWishlistIcons();
+                renderWishlistDrawer();
+            }
+        }
+
+        function removeFromWishlist(productId) {
+            const wishlist = getWishlist();
+            const updatedWishlist = wishlist.filter(item => item.id !== productId);
+            saveWishlist(updatedWishlist);
+            updateWishlistCount();
+            updateWishlistIcons();
+            renderWishlistDrawer();
+        }
+
+        function updateWishlistIcons() {
+            document.querySelectorAll('.wishlist-btn').forEach(btn => {
+                const productId = btn.getAttribute('data-product-id');
+                const icon = btn.querySelector('.wishlist-icon');
+                if (isInWishlist(productId)) {
+                    icon.classList.add('active');
+                } else {
+                    icon.classList.remove('active');
+                }
+            });
+        }
+
+        function renderWishlistDrawer() {
+            const wishlist = getWishlist();
+            const wishlistItemsContainer = document.getElementById('wishlistItems');
+
+            if (!wishlistItemsContainer) return;
+
+            if (wishlist.length === 0) {
+                wishlistItemsContainer.innerHTML = '<p class="text-center text-gray-500 dark:text-gray-400 py-8">Your wishlist is empty</p>';
+                return;
+            }
+
+            wishlistItemsContainer.innerHTML = wishlist.map(item => {
+                const escapedName = item.name.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+                return `
+                    <div class="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-800 dark:text-white">${item.name}</h4>
+                            <p class="text-sm font-semibold dynamic-primary mt-1">$${item.price.toFixed(2)}</p>
+                        </div>
+                        <button onclick="addToCartFromWishlist('${item.id}', '${escapedName}', '${item.price}')" class="px-4 py-2 dynamic-bg-primary text-white rounded-lg hover:opacity-90 transition-opacity text-sm">
+                            Add to Cart
+                        </button>
+                        <button onclick="removeFromWishlist('${item.id}')" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900 rounded">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addToCartFromWishlist(productId, productName, price) {
+            addToCart(productId, productName, price);
+        }
+
+        // Wishlist button handlers
+        document.querySelectorAll('.wishlist-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const productId = this.getAttribute('data-product-id');
+                const productName = this.getAttribute('data-product');
+                const price = this.getAttribute('data-price');
+
+                if (isInWishlist(productId)) {
+                    removeFromWishlist(productId);
+                } else {
+                    addToWishlist(productId, productName, price);
+                }
+            });
+        });
+
+        // Wishlist Drawer functionality
+        const wishlistBtn = document.getElementById('wishlistBtn');
+        const wishlistDrawer = document.getElementById('wishlistDrawer');
+        const wishlistDrawerOverlay = document.getElementById('wishlistDrawerOverlay');
+        const closeWishlistDrawer = document.getElementById('closeWishlistDrawer');
+
+        function openWishlistDrawer() {
+            renderWishlistDrawer();
+            wishlistDrawer.classList.add('open');
+            wishlistDrawerOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeWishlistDrawerFunc() {
+            wishlistDrawer.classList.remove('open');
+            wishlistDrawerOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener('click', openWishlistDrawer);
+        }
+
+        if (closeWishlistDrawer) {
+            closeWishlistDrawer.addEventListener('click', closeWishlistDrawerFunc);
+        }
+
+        if (wishlistDrawerOverlay) {
+            wishlistDrawerOverlay.addEventListener('click', closeWishlistDrawerFunc);
+        }
+
+        // Make wishlist functions global
+        window.removeFromWishlist = removeFromWishlist;
+        window.addToCartFromWishlist = addToCartFromWishlist;
+
+        // Live Search Functionality
+        const desktopSearchInput = document.getElementById('desktopSearchInput');
+        const mobileSearchInput = document.getElementById('mobileSearchInput');
+        const productGrid = document.getElementById('productGrid');
+
+        function performSearch(query) {
+            if (!productGrid) return;
+
+            const products = productGrid.querySelectorAll('.product-card');
+            const searchTerm = query.toLowerCase().trim();
+
+            if (searchTerm === '') {
+                products.forEach(product => {
+                    product.style.display = '';
+                });
+                return;
+            }
+
+            products.forEach(product => {
+                const searchableText = product.getAttribute('data-searchable') || '';
+                if (searchableText.toLowerCase().includes(searchTerm)) {
+                    product.style.display = '';
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+        }
+
+        if (desktopSearchInput) {
+            desktopSearchInput.addEventListener('input', (e) => {
+                performSearch(e.target.value);
+            });
+        }
+
+        if (mobileSearchInput) {
+            mobileSearchInput.addEventListener('input', (e) => {
+                performSearch(e.target.value);
+            });
+        }
+
+        // Initialize cart and wishlist on page load
+        function initAll() {
+            initCart();
+            updateWishlistCount();
+            updateWishlistIcons();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAll);
+        } else {
+            initAll();
+        }
+
+        // Checkout button handler
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', () => {
+                const cart = getCart();
+                if (cart.length === 0) {
+                    alert('Your cart is empty!');
+                    return;
+                }
+                // Close cart drawer first
+                closeCartDrawerFunc();
+                // Redirect to checkout page
+                window.location.href = 'checkout.html';
+            });
+        }
+        // User Profile Modal
+        // const userProfileBtn = document.getElementById('userProfileBtn');
+        const userProfileModal = document.getElementById('userProfileModal');
+        const closeUserProfileModalBtn = document.getElementById('closeUserProfileModalBtn');
+        const loginTabBtn = document.getElementById('loginTabBtn');
+        const registerTabBtn = document.getElementById('registerTabBtn');
+        const userLoginForm = document.getElementById('userLoginForm');
+        const userRegisterForm = document.getElementById('userRegisterForm');
+        const userModalTitle = document.getElementById('userModalTitle');
+        const switchToLogin = document.getElementById('switchToLogin');
+
+        // if (userProfileBtn) {
+        //     userProfileBtn.addEventListener('click', () => {
+        //         // Check if user is logged in
+        //         const isLoggedIn = userProfileBtn.getAttribute('data-user-logged-in') === 'true';
+        //         if (isLoggedIn) {
+        //             // Redirect to profile page if logged in
+        //             window.location.href = 'profile.html';
+        //         } else {
+        //             // Show login modal if not logged in
+        //             userProfileModal.classList.remove('hidden');
+        //             showLoginTab();
+        //         }
+        //     });
+        // }
+
+        closeUserProfileModalBtn.addEventListener('click', () => {
+            userProfileModal.classList.add('hidden');
+        });
+
+        userProfileModal.addEventListener('click', (e) => {
+            if (e.target === userProfileModal) {
+                userProfileModal.classList.add('hidden');
+            }
+        });
+
+        loginTabBtn.addEventListener('click', showLoginTab);
+        registerTabBtn.addEventListener('click', showRegisterTab);
+        switchToLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            showLoginTab();
+        });
+        checkoutBtn.addEventListener('click', () => {
+            const cart = getCart();
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            // Close cart drawer
+            closeCartDrawerFunc();
+            // Redirect to checkout page
+            window.location.href = 'checkout.html';
+        });
+
+        function showLoginTab() {
+            userLoginForm.classList.remove('hidden');
+            userRegisterForm.classList.add('hidden');
+            loginTabBtn.classList.add('border-royal-blue', 'text-royal-blue', 'dark:border-royal-gold', 'dark:text-royal-gold');
+            loginTabBtn.classList.remove('border-transparent', 'text-gray-500', 'hover:text-royal-blue', 'dark:hover:text-royal-gold');
+            registerTabBtn.classList.remove('border-royal-blue', 'text-royal-blue', 'dark:border-royal-gold', 'dark:text-royal-gold');
+            registerTabBtn.classList.add('border-transparent', 'text-gray-500', 'hover:text-royal-blue', 'dark:hover:text-royal-gold');
+            userModalTitle.textContent = 'Login';
+        }
+
+        function showRegisterTab() {
+            userLoginForm.classList.add('hidden');
+            userRegisterForm.classList.remove('hidden');
+            registerTabBtn.classList.add('border-royal-blue', 'text-royal-blue', 'dark:border-royal-gold', 'dark:text-royal-gold');
+            registerTabBtn.classList.remove('border-transparent', 'text-gray-500', 'hover:text-royal-blue', 'dark:hover:text-royal-gold');
+            loginTabBtn.classList.remove('border-royal-blue', 'text-royal-blue', 'dark:border-royal-gold', 'dark:text-royal-gold');
+            loginTabBtn.classList.add('border-transparent', 'text-gray-500', 'hover:text-royal-blue', 'dark:hover:text-royal-gold');
+            userModalTitle.textContent = 'Register';
+        }
+
+        // Wire up bottom nav profile button (mobile)
+        // const bottomNavProfileBtn = document.getElementById('bottomNavProfileBtn');
+        // if (bottomNavProfileBtn) {
+        //     bottomNavProfileBtn.addEventListener('click', (e) => {
+        //         e.preventDefault();
+        //         // Check if user is logged in (check if userProfileBtn has the attribute or check auth state)
+        //         const isLoggedIn = userProfileBtn && userProfileBtn.getAttribute('data-user-logged-in') === 'true';
+        //         if (isLoggedIn) {
+        //             // Redirect to profile page if logged in
+        //             window.location.href = 'profile.html';
+        //         } else {
+        //             // Show login modal if not logged in
+        //             userProfileModal.classList.remove('hidden');
+        //             showLoginTab();
+        //         }
+        //     });
+        // }
+
+
+        // OTP variables (global scope)
+        window.generatedOTP = null;
+        window.otpExpiryTime = null;
+
+        // Get Code Button - Send OTP
+        const getCodeBtn = document.getElementById('getCodeBtn');
+        const otpDiv = document.getElementById('otpDiv');
+
+        if (getCodeBtn) {
+            getCodeBtn.addEventListener('click', async () => {
+                const name = document.getElementById('userName').value.trim();
+                const email = document.getElementById('userRegisterEmail').value.trim();
+                const password = document.getElementById('userRegisterPassword').value.trim();
+                const phone = document.getElementById('userPhone').value.trim();
+
+                if (!name || !email || !password || !phone) {
+                    alert('All fields required (Name, Email, Password, Phone Number)');
+                    return;
+                }
+
+                // Email validate karo
+                if (!isValidEmail(email)) {
+                    alert('Please enter a valid email address');
+                    return;
+                }
+
+                // Generate and send OTP
+                window.generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+                window.otpExpiryTime = Date.now() + 5 * 60 * 1000; // 5 minutes
+
+                try {
+                    await emailjs.send("service_wmv24tj", "template_p8zeqz6", {
+                        to_email: email,
+                        user_email: email,
+                        otp_code: generatedOTP
+                    });
+                    alert("OTP sent to your email");
+                    otpDiv.classList.remove("hidden");
+                    document.getElementById('resendOtpBtn').classList.remove("hidden");
+                    getCodeBtn.disabled = true;
+                    getCodeBtn.textContent = "Code Sent";
+                } catch (error) {
+                    console.error('EmailJS Error:', error);
+                    alert('Failed to send OTP. Please check your email address.');
+                }
+            });
+        }
+
+        // Handle user registration form submission (Verify OTP and Register)
+        userRegisterForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userRegisterEmail').value.trim();
+            const password = document.getElementById('userRegisterPassword').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+
+            if (!name || !email || !password || !phone) {
+                alert('All fields required hain');
+                return;
+            }
+
+            // Email validate karo
+            if (!isValidEmail(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+
+            // Check if OTP was sent
+            if (otpDiv.classList.contains("hidden")) {
+                alert('Please click "Get Code" button first to receive OTP');
+                return;
+            }
+
+            // STEP 1 — Verify OTP
+            if (!window.generatedOTP || Date.now() > window.otpExpiryTime) {
+                alert("OTP expired. Please resend OTP.");
+                return;
+            }
+
+            const enteredOTP = document.getElementById('userOTP').value.trim();
+            if (enteredOTP !== window.generatedOTP) {
+                alert("Incorrect OTP");
+                return;
+            }
+
+            // STEP 2 — Firebase Register (AFTER OTP VERIFICATION)
+            const result = await window.signupUser(email, password);
+            if (!result.success) {
+                alert(result.message);
+                return;
+            }
+
+            await window.createUserProfile(result.user, name, phone);
+            alert("Registration successful 🎉");
+            userProfileModal.classList.add('hidden');
+            userRegisterForm.reset();
+            otpDiv.classList.add('hidden');
+            document.getElementById('resendOtpBtn').classList.add('hidden');
+            if (getCodeBtn) {
+                getCodeBtn.disabled = false;
+                getCodeBtn.textContent = "Get Code";
+            }
+        });
+
+        // Email validation function
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Resend OTP function
+        function resendOTP() {
+            const email = document.getElementById("userRegisterEmail").value.trim();
+
+            if (!email) {
+                alert('Email required for OTP resend');
+                return;
+            }
+
+            window.generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            window.otpExpiryTime = Date.now() + 5 * 60 * 1000;
+
+            emailjs.send("service_wmv24tj", "template_p8zeqz6", {
+                to_email: email,
+                user_email: email,
+                otp_code: window.generatedOTP
+            }).then(
+                () => alert("New OTP sent"),
+                (error) => {
+                    console.error('Resend OTP Error:', error);
+                    alert('Failed to resend OTP');
+                }
+            );
+        }
+
+
+        // Hero Slider Functionality
+        const heroSlides = document.querySelectorAll('.hero-slide');
+        let currentSlide = 0;
+
+        function showNextSlide() {
+            // Hide current slide
+            heroSlides[currentSlide].classList.remove('active');
+
+            // Move to next slide
+            currentSlide = (currentSlide + 1) % heroSlides.length;
+
+            // Show next slide
+            heroSlides[currentSlide].classList.add('active');
+        }
+
+        // Start the slider
+        let slideInterval = setInterval(showNextSlide, 5000);
+
+        // Pause slider on hover
+        const heroSlider = document.querySelector('.hero-slider');
+        heroSlider.addEventListener('mouseenter', () => {
+            clearInterval(slideInterval);
+        });
+
+        heroSlider.addEventListener('mouseleave', () => {
+            slideInterval = setInterval(showNextSlide, 5000);
+        });
+
+        // Lazy loading images (simulated)
+        document.addEventListener('DOMContentLoaded', function () {
+            const lazyImages = document.querySelectorAll('.lazy');
+
+
+            // For this demo, we'll just simulate loading
+            setTimeout(() => {
+                lazyImages.forEach(img => {
+                    // Remove placeholder background
+                    const placeholder = img.parentElement;
+                    if (placeholder && placeholder.classList.contains('image-placeholder')) {
+                        placeholder.classList.remove('image-placeholder');
+                    }
+                });
+            }, 1000);
+        });
+        function setupPasswordToggle(inputId, buttonId) {
+            const input = document.getElementById(inputId);
+            const button = document.getElementById(buttonId);
+
+            if (!input || !button) return;
+
+            button.addEventListener('click', () => {
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                button.textContent = isPassword ? '🙈' : '👁';
+            });
+        }
+
+        setupPasswordToggle('userLoginPassword', 'toggleLoginPassword');
+        setupPasswordToggle('userRegisterPassword', 'toggleRegisterPassword');
+        // Firebase auth state listener ko properly initialize karein
+document.addEventListener('DOMContentLoaded', function() {
+    // Firebase auth state check karein
+    if (window.firebaseAuth) {
+        window.firebaseAuth.onAuthStateChanged(async (user) => {
+            console.log('Auth state changed:', user ? 'Logged in' : 'Logged out');
+            
+            if (user) {
+                // User logged in hai
+                await updateUIForLoggedInUser(user);
+            } else {
+                // User logged out hai
+                resetUIForLoggedOutUser();
+            }
+        });
+    }
+});
+async function updateUIForLoggedInUser(user) {
+    console.log("Updating UI for logged in user");
+    
+    const profileBtn = document.getElementById('userProfileBtn');
+    const bottomNavProfileBtn = document.getElementById('bottomNavProfileBtn');
+    
+    if (profileBtn) {
+        profileBtn.setAttribute('data-user-logged-in', 'true');
+        profileBtn.classList.add('text-green-600');
+    }
+    
+    if (bottomNavProfileBtn) {
+        bottomNavProfileBtn.setAttribute('data-user-logged-in', 'true');
+        bottomNavProfileBtn.classList.add('text-green-600');
+    }
+}
+
+function resetUIForLoggedOutUser() {
+    const profileBtn = document.getElementById('userProfileBtn');
+    const bottomNavProfileBtn = document.getElementById('bottomNavProfileBtn');
+    
+    if (profileBtn) {
+        profileBtn.removeAttribute('data-user-logged-in');
+        profileBtn.classList.remove('text-green-600');
+    }
+    
+    if (bottomNavProfileBtn) {
+        bottomNavProfileBtn.removeAttribute('data-user-logged-in');
+    }
+}
+function resetUIForLoggedOutUser() {
+    console.log("Resetting UI for logged out user");
+    
+    const profileBtn = document.getElementById('userProfileBtn');
+    const bottomNavProfileBtn = document.getElementById('bottomNavProfileBtn');
+    
+    if (profileBtn) {
+        profileBtn.removeAttribute('data-user-logged-in');
+        profileBtn.classList.remove('text-green-600');
+    }
+    
+    if (bottomNavProfileBtn) {
+        bottomNavProfileBtn.removeAttribute('data-user-logged-in');
+        bottomNavProfileBtn.classList.remove('text-green-600');
+    }
+}
+    // Same for bottom nav button
+    if (bottomNavProfileBtn) {
+        bottomNavProfileBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const currentUser = window.firebaseAuth ? window.firebaseAuth.currentUser : null;
+            
+            if (currentUser) {
+                window.location.href = 'profile.html';
+            } else {
+                userProfileModal.classList.remove('hidden');
+                showLoginTab();
+            }
+        });
+    }
+
+
+// Page load par immediate auth state check
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("DOM loaded, checking auth state...");
+    
+    // Immediate check for current user
+    if (window.firebaseAuth) {
+        const currentUser = window.firebaseAuth.currentUser;
+        console.log("Immediate auth check - Current user:", currentUser);
+        
+        if (currentUser) {
+            // User already logged in, update UI immediately
+            window.updateUIForLoggedInUser(currentUser);
+        } else {
+            // No user logged in
+            window.resetUIForLoggedOutUser();
+        }
+    }
+    
+    // Setup profile button handlers
+    setupProfileButtonHandlers();
+});
+
+function setupProfileButtonHandlers() {
+    const profileBtn = document.getElementById('userProfileBtn');
+    const bottomNavProfileBtn = document.getElementById('bottomNavProfileBtn');
+    const userProfileModal = document.getElementById('userProfileModal');
+    
+    if (profileBtn) {
+        profileBtn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            
+            // Check current auth state directly
+            const currentUser = window.firebaseAuth ? window.firebaseAuth.currentUser : null;
+            console.log("Profile button clicked - Current user:", currentUser);
+            
+            if (currentUser) {
+                // User is logged in - redirect to profile page
+                window.location.href = 'profile.html';
+            } else {
+                // User is not logged in - show login modal
+                if (userProfileModal) {
+                    userProfileModal.classList.remove('hidden');
+                    showLoginTab();
+                }
+            }
+        });
+    }
+    
+    if (bottomNavProfileBtn) {
+        bottomNavProfileBtn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            
+            const currentUser = window.firebaseAuth ? window.firebaseAuth.currentUser : null;
+            console.log("Mobile profile button clicked - Current user:", currentUser);
+            
+            if (currentUser) {
+                window.location.href = 'profile.html';
+            } else {
+                if (userProfileModal) {
+                    userProfileModal.classList.remove('hidden');
+                    showLoginTab();
+                }
+            }
+        });
+    }
+}
+      
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.1.1/build/js/intlTelInput.min.js"></script>
+    <script>
+        const phoneInput = document.querySelector("#userPhone");
+
+        const iti = window.intlTelInput(phoneInput, {
+            initialCountry: "pk",  // +92 default
+            separateDialCode: true,
+            utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.1.1/build/js/utils.js"
+        });
+
+        const maxDigits = 10; // Max 10 digits for the number part
+
+        phoneInput.addEventListener("input", (e) => {
+            // Remove non-numeric characters
+            let numericValue = e.target.value.replace(/\D/g, '');
+            // Limit to maxDigits
+            if (numericValue.length > maxDigits) {
+                numericValue = numericValue.slice(0, maxDigits);
+            }
+            e.target.value = numericValue;
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+    <script>
+        emailjs.init("yj30qDC4NQRUMHjIS");
+
+
+// index.html ke login form handler mein
+userLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('userLoginEmail').value.trim();
+    const password = document.getElementById('userLoginPassword').value.trim();
+
+    if (!email || !password) {
+        alert("Email aur password required hain");
+        return;
+    }
+
+    const result = await window.loginUser(email, password);
+
+    if (!result.success) {
+        alert(result.message);
+        return;
+    }
+
+    // SUCCESS - update UI immediately
+    console.log("Login successful, updating UI...");
+    await window.updateUIForLoggedInUser(result.user);
+    
+    // Close modal
+    userLoginForm.reset();
+    userProfileModal.classList.add('hidden');
+    
+    // Show success message
+    showNotification('Login successful! Redirecting...', 'success');
+    
+    // Optional: Redirect to profile page after delay
+    setTimeout(() => {
+        window.location.href = 'profile.html';
+    }, 500);
+});
+
+
+             window.updateUserUI = function (userData) {
+    document.getElementById("loginForm")?.classList.add("hidden");
+    document.getElementById("profileSection")?.classList.remove("hidden");
+
+    document.getElementById("userName").innerText = userData.name || "User";
+};
+
+window.resetUserUI = function () {
+    document.getElementById("loginForm")?.classList.remove("hidden");
+    document.getElementById("profileSection")?.classList.add("hidden");
+};
+
+// GLOBAL UI UPDATE FUNCTIONS
+window.updateUIForLoggedInUser = async function(user) {
+    console.log("Updating UI for logged in user:", user.email);
+    
+    const profileBtn = document.getElementById('userProfileBtn');
+    const bottomNavProfileBtn = document.getElementById('bottomNavProfileBtn');
+    const userDropdownWrapper = document.getElementById('userDropdownWrapper');
+    const userDisplayName = document.getElementById('userDisplayName');
+    
+    if (profileBtn) {
+        profileBtn.setAttribute('data-user-logged-in', 'true');
+        profileBtn.classList.add('logged-in');
+        
+        // Change icon to indicate logged in state
+        const svg = profileBtn.querySelector('svg');
+        if (svg) {
+            svg.classList.add('text-green-600');
+        }
+    }
+    
+    if (bottomNavProfileBtn) {
+        bottomNavProfileBtn.setAttribute('data-user-logged-in', 'true');
+    }
+    
+    // Update dropdown name if available
+    if (userDisplayName) {
+        try {
+            // Try to get user name from Firestore
+            const snap = await getDoc(doc(window.firestoreDB, "users", user.uid));
+            if (snap.exists()) {
+                const userData = snap.data();
+                userDisplayName.textContent = userData.name || user.email.split('@')[0];
+            } else {
+                userDisplayName.textContent = user.email.split('@')[0];
+            }
+        } catch (error) {
+            userDisplayName.textContent = user.email.split('@')[0];
+        }
+    }
+    
+    // Show dropdown if hidden
+    if (userDropdownWrapper) {
+        userDropdownWrapper.classList.remove('hidden');
+    }
+    
+    console.log("UI updated for logged in user");
+};
+
+window.resetUIForLoggedOutUser = function() {
+    console.log("Resetting UI for logged out user");
+    
+    const profileBtn = document.getElementById('userProfileBtn');
+    const bottomNavProfileBtn = document.getElementById('bottomNavProfileBtn');
+    const userDropdownWrapper = document.getElementById('userDropdownWrapper');
+    
+    if (profileBtn) {
+        profileBtn.removeAttribute('data-user-logged-in');
+        profileBtn.classList.remove('logged-in');
+        
+        // Reset icon
+        const svg = profileBtn.querySelector('svg');
+        if (svg) {
+            svg.classList.remove('text-green-600');
+        }
+    }
+    
+    if (bottomNavProfileBtn) {
+        bottomNavProfileBtn.removeAttribute('data-user-logged-in');
+    }
+    
+    if (userDropdownWrapper) {
+        userDropdownWrapper.classList.add('hidden');
+    }
+    
+    console.log("UI reset for logged out user");
+};
+
+    </script>
+
+</body>
+
+</html>

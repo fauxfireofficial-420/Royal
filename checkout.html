@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>Checkout | ROYAL SHOP - Premium E-commerce Store</title>
+    <meta name="description" content="Complete your purchase at ROYAL SHOP. Securely enter your delivery details and payment information.">
+    <meta name="keywords" content="checkout, payment, delivery, billing, shipping, ecommerce, shopping">
+    <meta name="author" content="ROYAL SHOP">
+    
+    <!-- Open Graph Tags for Social Media -->
+    <meta property="og:title" content="Checkout | ROYAL SHOP">
+    <meta property="og:description" content="Complete your purchase at ROYAL SHOP">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://royal-shop.com/checkout">
+    <meta property="og:image" content="https://royal-shop.com/images/checkout-og.jpg">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'royal-blue': '#0056b3',
+                        'royal-gold': '#D4AF37'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .dark ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+        }
+        
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Dynamic color classes */
+        .dynamic-primary {
+            color: #0056b3; /* Royal Blue for light mode */
+        }
+        
+        .dark .dynamic-primary {
+            color: #D4AF37; /* Gold for dark mode */
+        }
+        
+        .dynamic-bg-primary {
+            background-color: #0056b3; /* Royal Blue for light mode */
+        }
+        
+        .dark .dynamic-bg-primary {
+            background-color: #D4AF37; /* Gold for dark mode */
+        }
+        
+        .dynamic-border-primary {
+            border-color: #0056b3; /* Royal Blue for light mode */
+        }
+        
+        .dark .dynamic-border-primary {
+            border-color: #D4AF37; /* Gold for dark mode */
+        }
+        
+        .dynamic-ring-primary {
+            --tw-ring-color: #0056b3; /* Royal Blue for light mode */
+        }
+        
+        .dark .dynamic-ring-primary {
+            --tw-ring-color: #D4AF37; /* Gold for dark mode */
+        }
+        
+        /* Checkout specific styles */
+        .checkout-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .dark .checkout-section {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+        
+        .payment-method-card {
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .dark .payment-method-card {
+            border-color: #4b5563;
+        }
+        
+        .payment-method-card:hover {
+            border-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 86, 179, 0.1);
+        }
+        
+        .dark .payment-method-card:hover {
+            border-color: #D4AF37;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+        }
+        
+        .payment-method-card.selected {
+            border-color: #0056b3;
+            background-color: rgba(0, 86, 179, 0.05);
+        }
+        
+        .dark .payment-method-card.selected {
+            border-color: #D4AF37;
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1);
+        }
+        
+        .dark .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+        }
+        
+        /* Order summary sticky on scroll */
+        @media (min-width: 1024px) {
+            .sticky-summary {
+                position: sticky;
+                top: 100px;
+            }
+        }
+        
+        /* Step indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #e5e7eb;
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+        
+        .dark .step-indicator::before {
+            background-color: #4b5563;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            background-color: white;
+            padding: 0 10px;
+        }
+        
+        .dark .step {
+            background-color: #1f2937;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid #e5e7eb;
+            background-color: white;
+        }
+        
+        .dark .step-circle {
+            border-color: #4b5563;
+            background-color: #1f2937;
+        }
+        
+        .step-circle.active {
+            border-color: #0056b3;
+            background-color: #0056b3;
+            color: white;
+        }
+        
+        .dark .step-circle.active {
+            border-color: #D4AF37;
+            background-color: #D4AF37;
+            color: #1f2937;
+        }
+        
+        .step-circle.completed {
+            border-color: #10b981;
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .step-label {
+            margin-top: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        
+        .dark .step-label {
+            color: #9ca3af;
+        }
+        
+        .step-label.active {
+            color: #0056b3;
+            font-weight: 600;
+        }
+        
+        .dark .step-label.active {
+            color: #D4AF37;
+        }
+        
+        /* Credit card form styling */
+        .credit-card-preview {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 12px;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+        }
+        
+        .card-chip {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            width: 50px;
+            height: 40px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-chip::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.2) 50%, transparent 55%);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .step-indicator {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .step-indicator::before {
+                display: none;
+            }
+            
+            .step {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 0;
+            }
+            
+            .step-label {
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 bg-white dark:bg-gray-800 shadow-md transition-colors duration-300">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-poppins font-bold dynamic-primary">
+                        <a href="index.html" class="flex items-center">
+                            <span class="mr-2">👑</span>
+                            ROYAL SHOP
+                        </a>
+                    </h1>
+                </div>
+                
+                <!-- Back to Shopping Button -->
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="hidden md:flex items-center text-gray-600 dark:text-gray-300 hover:dynamic-primary transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Continue Shopping
+                    </a>
+                    
+                    <!-- Cart Icon -->
+                    <a href="index.html" class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 dynamic-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span id="headerCartCount" class="absolute -top-2 -right-2 dynamic-bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Checkout Progress Indicator -->
+    <div class="bg-gray-50 dark:bg-gray-800 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="container mx-auto px-4">
+            <div class="step-indicator">
+                <div class="step">
+                    <div class="step-circle completed">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="step-label">Cart</div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-circle active">
+                        <span>2</span>
+                    </div>
+                    <div class="step-label active">Information</div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-circle">
+                        <span>3</span>
+                    </div>
+                    <div class="step-label">Shipping</div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-circle">
+                        <span>4</span>
+                    </div>
+                    <div class="step-label">Payment</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Checkout Content -->
+    <main class="checkout-section min-h-screen py-8">
+        <div class="container mx-auto px-4">
+            <h1 class="text-3xl font-poppins font-bold mb-2">Checkout</h1>
+            <p class="text-gray-600 dark:text-gray-300 mb-8">Complete your purchase by filling in the details below</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column: Billing/Shipping Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
+                        <h2 class="text-xl font-semibold mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">Delivery Details</h2>
+                        
+                        <form id="checkoutForm">
+                            <!-- Contact Information -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-medium mb-4">Contact Information</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="fullName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Full Name <span class="text-red-500">*</span>
+                                        </label>
+                                        <input type="text" id="fullName" name="fullName" required 
+                                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                               placeholder="Enter your full name">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Email Address <span class="text-red-500">*</span>
+                                        </label>
+                                        <input type="email" id="email" name="email" required 
+                                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                               placeholder="you@example.com">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Phone Number <span class="text-red-500">*</span>
+                                        </label>
+                                        <input type="tel" id="phone" name="phone" required 
+                                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                               placeholder="+1 (555) 123-4567">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Shipping Address -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-medium mb-4">Shipping Address</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="address" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Complete Address <span class="text-red-500">*</span>
+                                        </label>
+                                        <input type="text" id="address" name="address" required 
+                                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                               placeholder="House number, Street, Area">
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label for="city" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                City <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text" id="city" name="city" required 
+                                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                                   placeholder="Your city">
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="postalCode" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Postal Code <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text" id="postalCode" name="postalCode" required 
+                                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                                   placeholder="12345">
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="country" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Country/Region <span class="text-red-500">*</span>
+                                            </label>
+                                            <select id="country" name="country" required 
+                                                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary">
+                                                <option value="">Select Country</option>
+                                                <option value="US">United States</option>
+                                                <option value="CA">Canada</option>
+                                                <option value="GB">United Kingdom</option>
+                                                <option value="AU">Australia</option>
+                                                <option value="DE">Germany</option>
+                                                <option value="FR">France</option>
+                                                <option value="PK">Pakistan</option>
+                                                <option value="IN">India</option>
+                                                <option value="AE">United Arab Emirates</option>
+                                                <option value="SA">Saudi Arabia</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center mt-4">
+                                        <input type="checkbox" id="saveAddress" name="saveAddress" 
+                                               class="h-4 w-4 dynamic-border-primary rounded focus:ring-2 dynamic-ring-primary">
+                                        <label for="saveAddress" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                            Save this address for future orders
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Shipping Method -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-medium mb-4">Shipping Method</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center p-4 border border-gray-300 dark:border-gray-600 rounded-lg">
+                                        <input type="radio" id="standard" name="shipping" value="standard" checked 
+                                               class="h-4 w-4 dynamic-border-primary focus:ring-2 dynamic-ring-primary">
+                                        <div class="ml-3 flex-1">
+                                            <label for="standard" class="font-medium text-gray-700 dark:text-gray-300">Standard Delivery</label>
+                                            <p class="text-sm text-gray-500 dark:text-gray-400">5-7 business days • $5.99</p>
+                                        </div>
+                                        <span class="font-semibold">$5.99</span>
+                                    </div>
+                                    
+                                    <div class="flex items-center p-4 border border-gray-300 dark:border-gray-600 rounded-lg">
+                                        <input type="radio" id="express" name="shipping" value="express" 
+                                               class="h-4 w-4 dynamic-border-primary focus:ring-2 dynamic-ring-primary">
+                                        <div class="ml-3 flex-1">
+                                            <label for="express" class="font-medium text-gray-700 dark:text-gray-300">Express Delivery</label>
+                                            <p class="text-sm text-gray-500 dark:text-gray-400">2-3 business days • $12.99</p>
+                                        </div>
+                                        <span class="font-semibold">$12.99</span>
+                                    </div>
+                                    
+                                    <div class="flex items-center p-4 border border-gray-300 dark:border-gray-600 rounded-lg">
+                                        <input type="radio" id="overnight" name="shipping" value="overnight" 
+                                               class="h-4 w-4 dynamic-border-primary focus:ring-2 dynamic-ring-primary">
+                                        <div class="ml-3 flex-1">
+                                            <label for="overnight" class="font-medium text-gray-700 dark:text-gray-300">Overnight Delivery</label>
+                                            <p class="text-sm text-gray-500 dark:text-gray-400">Next business day • $24.99</p>
+                                        </div>
+                                        <span class="font-semibold">$24.99</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Payment Method -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-medium mb-4">Payment Method</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- Cash on Delivery -->
+                                    <div class="payment-method-card p-4 rounded-lg" data-method="cod">
+                                        <div class="flex items-center mb-3">
+                                            <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mr-3">
+                                                <i class="fas fa-money-bill-wave text-green-600 dark:text-green-300"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold">Cash on Delivery</h4>
+                                                <p class="text-sm text-gray-500 dark:text-gray-400">Pay when you receive</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">Pay with cash upon delivery of your order.</p>
+                                    </div>
+                                    
+                                    <!-- Credit/Debit Card -->
+                                    <div class="payment-method-card p-4 rounded-lg" data-method="card">
+                                        <div class="flex items-center mb-3">
+                                            <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mr-3">
+                                                <i class="far fa-credit-card text-blue-600 dark:text-blue-300"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold">Credit/Debit Card</h4>
+                                                <p class="text-sm text-gray-500 dark:text-gray-400">Visa, Mastercard, etc.</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">Secure payment via Stripe.</p>
+                                    </div>
+                                    
+                                    <!-- Digital Wallet -->
+                                    <div class="payment-method-card p-4 rounded-lg" data-method="wallet">
+                                        <div class="flex items-center mb-3">
+                                            <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mr-3">
+                                                <i class="fas fa-wallet text-purple-600 dark:text-purple-300"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold">Digital Wallet</h4>
+                                                <p class="text-sm text-gray-500 dark:text-gray-400">JazzCash, Easypaisa</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">Pay with your mobile wallet.</p>
+                                    </div>
+                                    
+                                    <!-- Apple Pay -->
+                                    <div class="payment-method-card p-4 rounded-lg" data-method="apple">
+                                        <div class="flex items-center mb-3">
+                                            <div class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mr-3">
+                                                <i class="fab fa-apple text-gray-800 dark:text-gray-200"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold">Apple Pay</h4>
+                                                <p class="text-sm text-gray-500 dark:text-gray-400">Fast & secure</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">Pay with Apple Pay.</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Hidden input for selected payment method -->
+                                <input type="hidden" id="paymentMethod" name="paymentMethod" value="cod">
+                                
+                                <!-- Credit Card Form (hidden by default) -->
+                                <div id="cardForm" class="mt-6 hidden">
+                                    <div class="credit-card-preview mb-6">
+                                        <div class="flex justify-between items-start mb-8">
+                                            <div class="card-chip"></div>
+                                            <div class="text-right">
+                                                <div class="text-xs opacity-80">VALID THRU</div>
+                                                <div class="text-sm">12/28</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-xl font-mono mb-2">**** **** **** 4242</div>
+                                        <div class="flex justify-between items-center">
+                                            <div class="text-sm">John Doe</div>
+                                            <div class="flex items-center">
+                                                <div class="text-2xl mr-2">VISA</div>
+                                                <i class="fas fa-wifi"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="cardNumber" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Card Number <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text" id="cardNumber" name="cardNumber" 
+                                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                                   placeholder="1234 5678 9012 3456">
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="cardHolder" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Card Holder Name <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text" id="cardHolder" name="cardHolder" 
+                                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                                   placeholder="John Doe">
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="expiryDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Expiry Date <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text" id="expiryDate" name="expiryDate" 
+                                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                                   placeholder="MM/YY">
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="cvv" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                CVV <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text" id="cvv" name="cvv" 
+                                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg form-input bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                                   placeholder="123">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center mt-4">
+                                        <input type="checkbox" id="saveCard" name="saveCard" 
+                                               class="h-4 w-4 dynamic-border-primary rounded focus:ring-2 dynamic-ring-primary">
+                                        <label for="saveCard" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                            Save this card for future purchases
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Order Summary -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 sticky-summary">
+                        <h2 class="text-xl font-semibold mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">Order Summary</h2>
+                        
+                        <!-- Cart Items from localStorage -->
+                        <div id="cartItemsContainer" class="space-y-4 mb-6">
+                            <!-- Cart items will be dynamically loaded here -->
+                        </div>
+                        
+                        <!-- Price Breakdown -->
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600 dark:text-gray-400">Subtotal</span>
+                                <span id="subtotalAmount" class="font-medium">$0.00</span>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <span class="text-gray-600 dark:text-gray-400">Shipping</span>
+                                <span id="shippingFee" class="font-medium">$5.99</span>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <span class="text-gray-600 dark:text-gray-400">Tax (7%)</span>
+                                <span id="taxAmount" class="font-medium">$0.00</span>
+                            </div>
+                            
+                            <!-- Discount Code -->
+                            <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+                                <div class="flex">
+                                    <input type="text" id="discountCode" 
+                                           class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-l-lg bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 dynamic-ring-primary"
+                                           placeholder="Promo code">
+                                    <button id="applyDiscount" class="dynamic-bg-primary text-white px-4 rounded-r-lg hover:opacity-90 transition-opacity">
+                                        Apply
+                                    </button>
+                                </div>
+                                <div id="discountMessage" class="mt-2 text-sm hidden"></div>
+                            </div>
+                            
+                            <!-- Grand Total -->
+                            <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-lg font-semibold">Grand Total</span>
+                                    <span id="grandTotal" class="text-2xl font-bold dynamic-primary">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Place Order Button -->
+                        <button id="placeOrderBtn" class="w-full dynamic-bg-primary text-white py-4 rounded-lg font-semibold text-lg hover:opacity-90 transition-opacity flex items-center justify-center">
+                            <i class="fas fa-lock mr-2"></i>
+                            Place Order
+                        </button>
+                        
+                        <!-- Security Note -->
+                        <div class="mt-4 text-center">
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-shield-alt mr-1"></i>
+                                Your payment is secured with SSL encryption
+                            </p>
+                        </div>
+                        
+                        <!-- Return Policy -->
+                        <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="flex items-start">
+                                <i class="fas fa-undo-alt text-blue-500 dark:text-blue-300 mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-medium text-blue-800 dark:text-blue-300">30-Day Return Policy</h4>
+                                    <p class="text-xs text-blue-600 dark:text-blue-400 mt-1">If you're not satisfied, return your purchase within 30 days for a full refund.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 dark:bg-gray-800 py-10">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-poppins font-bold dynamic-primary mb-4">ROYAL SHOP</h3>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm sm:text-base">Your premium destination for luxury shopping. Experience modern design with royal quality.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Need Help?</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">Contact Support</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">Shipping Information</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">Returns & Exchanges</a></li>
+                        <li><a href="#" class="text-gray-600 dark:text-gray-300 hover:dynamic-primary text-sm sm:text-base">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Secure Payment</h4>
+                    <div class="flex space-x-3 mb-4">
+                        <div class="w-10 h-6 bg-gray-300 dark:bg-gray-700 rounded flex items-center justify-center">
+                            <i class="fab fa-cc-visa text-gray-600 dark:text-gray-400"></i>
+                        </div>
+                        <div class="w-10 h-6 bg-gray-300 dark:bg-gray-700 rounded flex items-center justify-center">
+                            <i class="fab fa-cc-mastercard text-gray-600 dark:text-gray-400"></i>
+                        </div>
+                        <div class="w-10 h-6 bg-gray-300 dark:bg-gray-700 rounded flex items-center justify-center">
+                            <i class="fab fa-cc-amex text-gray-600 dark:text-gray-400"></i>
+                        </div>
+                        <div class="w-10 h-6 bg-gray-300 dark:bg-gray-700 rounded flex items-center justify-center">
+                            <i class="fab fa-cc-paypal text-gray-600 dark:text-gray-400"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">All transactions are secured with 256-bit SSL encryption.</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-300 dark:border-gray-700 mt-8 pt-8 text-center text-gray-500 dark:text-gray-400 text-sm sm:text-base">
+                <p>&copy; 2023 ROYAL SHOP. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Order Confirmation Modal -->
+    <div id="orderConfirmationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check text-green-600 dark:text-green-300 text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Order Confirmed!</h3>
+                <p class="text-gray-600 dark:text-gray-300 mb-6">Thank you for your purchase. Your order has been successfully placed.</p>
+                
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-gray-600 dark:text-gray-400">Order ID:</span>
+                        <span class="font-semibold">#RS-2023-<span id="orderId">78942</span></span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-gray-600 dark:text-gray-400">Estimated Delivery:</span>
+                        <span class="font-semibold" id="deliveryDate">December 28, 2023</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">Total Paid:</span>
+                        <span id="finalTotal" class="font-bold dynamic-primary">$0.00</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <a href="index.html" class="block w-full dynamic-bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                        Continue Shopping
+                    </a>
+                    <button id="closeConfirmationModal" class="block w-full py-3 border border-gray-300 dark:border-gray-600 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        View Order Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Storage keys (same as main page)
+        const CART_STORAGE_KEY = 'royal_shop_cart';
+        const THEME_STORAGE_KEY = 'theme';
+        
+        // Theme initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        
+        // Cart functions (same as main page)
+        function getCart() {
+            const cartData = localStorage.getItem(CART_STORAGE_KEY);
+            return cartData ? JSON.parse(cartData) : [];
+        }
+        
+        function updateCartCount() {
+            const cart = getCart();
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            const headerCartCount = document.getElementById('headerCartCount');
+            if (headerCartCount) {
+                headerCartCount.textContent = totalItems;
+            }
+        }
+        
+        // Product details mapping (same as main page)
+        const productDetails = {
+            '1': { name: 'Premium Wireless Headphones with Noise Cancellation', category: 'Electronics', imageIcon: 'fas fa-headphones' },
+            '2': { name: 'Smart Watch with Health Monitoring & GPS', category: 'Electronics', imageIcon: 'fas fa-clock' },
+            '3': { name: 'Ultra-Thin Laptop with 16GB RAM & 1TB SSD', category: 'Electronics', imageIcon: 'fas fa-laptop' },
+            '4': { name: 'Premium Running Shoes with Advanced Cushioning', category: 'Sports', imageIcon: 'fas fa-shoe-prints' },
+            '5': { name: 'Automatic Coffee Maker with Grinder', category: 'Home', imageIcon: 'fas fa-coffee' },
+            '6': { name: 'Portable Wireless Speaker with 360° Sound', category: 'Electronics', imageIcon: 'fas fa-volume-up' },
+            '7': { name: 'Next-Gen Gaming Console with 4K HDR', category: 'Electronics', imageIcon: 'fas fa-gamepad' },
+            '8': { name: 'Latest Smartphone with Triple Camera & 5G', category: 'Electronics', imageIcon: 'fas fa-mobile-alt' }
+        };
+        
+        // Render cart items in order summary
+        function renderCartItems() {
+            const cart = getCart();
+            const cartItemsContainer = document.getElementById('cartItemsContainer');
+            
+            if (!cartItemsContainer) return;
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-shopping-cart text-gray-400 text-4xl mb-4"></i>
+                        <p class="text-gray-500 dark:text-gray-400">Your cart is empty</p>
+                        <a href="index.html" class="inline-block mt-4 dynamic-primary font-medium hover:underline">
+                            Continue Shopping
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            let subtotal = 0;
+            let html = '';
+            
+            cart.forEach(item => {
+                const product = productDetails[item.id] || { 
+                    name: item.name, 
+                    category: 'Product', 
+                    imageIcon: 'fas fa-box' 
+                };
+                
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                html += `
+                    <div class="flex items-center space-x-4 pb-4 border-b border-gray-100 dark:border-gray-700">
+                        <div class="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                            <i class="${product.imageIcon} text-gray-500 dark:text-gray-400 text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-medium">${product.name}</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">${product.category} • Qty: ${item.quantity}</p>
+                            <p class="font-medium dynamic-primary mt-1">$${itemTotal.toFixed(2)}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cartItemsContainer.innerHTML = html;
+            
+            // Update totals
+            updateOrderTotals(subtotal);
+        }
+        
+        // Update order totals
+        function updateOrderTotals(subtotal) {
+            const shippingRadios = document.querySelectorAll('input[name="shipping"]');
+            let shipping = 5.99; // Default shipping
+            
+            // Get selected shipping
+            const selectedShipping = document.querySelector('input[name="shipping"]:checked');
+            if (selectedShipping) {
+                if (selectedShipping.value === 'standard') shipping = 5.99;
+                else if (selectedShipping.value === 'express') shipping = 12.99;
+                else if (selectedShipping.value === 'overnight') shipping = 24.99;
+            }
+            
+            const tax = subtotal * 0.07; // 7% tax
+            const grandTotal = subtotal + shipping + tax - window.discount;
+            
+            // Update UI
+            document.getElementById('subtotalAmount').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('shippingFee').textContent = `$${shipping.toFixed(2)}`;
+            document.getElementById('taxAmount').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('grandTotal').textContent = `$${grandTotal.toFixed(2)}`;
+            
+            // Store for later use
+            window.currentSubtotal = subtotal;
+            window.currentShipping = shipping;
+            window.currentTax = tax;
+            window.currentGrandTotal = grandTotal;
+        }
+        
+        // Initialize discount
+        window.discount = 0;
+        
+        // Payment Method Selection
+        const paymentMethodCards = document.querySelectorAll('.payment-method-card');
+        const paymentMethodInput = document.getElementById('paymentMethod');
+        const cardForm = document.getElementById('cardForm');
+        
+        paymentMethodCards.forEach(card => {
+            card.addEventListener('click', function() {
+                // Remove selected class from all cards
+                paymentMethodCards.forEach(c => c.classList.remove('selected'));
+                
+                // Add selected class to clicked card
+                this.classList.add('selected');
+                
+                // Get the payment method
+                const method = this.getAttribute('data-method');
+                paymentMethodInput.value = method;
+                
+                // Show/hide credit card form
+                if (method === 'card') {
+                    cardForm.classList.remove('hidden');
+                } else {
+                    cardForm.classList.add('hidden');
+                }
+                
+                console.log(`Selected payment method: ${method}`);
+            });
+        });
+        
+        // Set default payment method (Cash on Delivery)
+        document.querySelector('[data-method="cod"]').classList.add('selected');
+        
+        // Shipping method change listener
+        const shippingRadios = document.querySelectorAll('input[name="shipping"]');
+        shippingRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                renderCartItems(); // This will recalculate totals with new shipping
+            });
+        });
+        
+        // Discount Code Application
+        const discountCodeInput = document.getElementById('discountCode');
+        const applyDiscountBtn = document.getElementById('applyDiscount');
+        const discountMessage = document.getElementById('discountMessage');
+        
+        // Valid discount codes
+        const validDiscounts = {
+            'ROYAL10': 0.10, // 10% discount
+            'WELCOME15': 0.15, // 15% discount
+            'SAVE20': 0.20, // 20% discount
+            'FREESHIP': 'free-shipping' // Free shipping
+        };
+        
+        applyDiscountBtn.addEventListener('click', function() {
+            const code = discountCodeInput.value.trim().toUpperCase();
+            
+            if (!code) {
+                showDiscountMessage('Please enter a promo code', 'error');
+                return;
+            }
+            
+            if (validDiscounts[code]) {
+                if (validDiscounts[code] === 'free-shipping') {
+                    window.discount = window.currentShipping;
+                    showDiscountMessage('Free shipping applied! Shipping fee waived.', 'success');
+                } else {
+                    window.discount = window.currentSubtotal * validDiscounts[code];
+                    showDiscountMessage(`Discount applied! ${validDiscounts[code]*100}% off your order.`, 'success');
+                }
+                
+                // Disable the input and button
+                discountCodeInput.disabled = true;
+                applyDiscountBtn.disabled = true;
+                applyDiscountBtn.textContent = 'Applied';
+                applyDiscountBtn.classList.remove('dynamic-bg-primary');
+                applyDiscountBtn.classList.add('bg-green-600');
+                
+                // Update totals with discount
+                updateOrderTotals(window.currentSubtotal);
+            } else {
+                showDiscountMessage('Invalid promo code', 'error');
+            }
+        });
+        
+        function showDiscountMessage(message, type) {
+            discountMessage.textContent = message;
+            discountMessage.classList.remove('hidden');
+            
+            if (type === 'success') {
+                discountMessage.classList.remove('text-red-500');
+                discountMessage.classList.add('text-green-500');
+            } else {
+                discountMessage.classList.remove('text-green-500');
+                discountMessage.classList.add('text-red-500');
+            }
+            
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                discountMessage.classList.add('hidden');
+            }, 5000);
+        }
+        
+        // Form Validation and Submission
+        const checkoutForm = document.getElementById('checkoutForm');
+        const placeOrderBtn = document.getElementById('placeOrderBtn');
+        const orderConfirmationModal = document.getElementById('orderConfirmationModal');
+        const closeConfirmationModal = document.getElementById('closeConfirmationModal');
+        
+        placeOrderBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Check if cart is empty
+            const cart = getCart();
+            if (cart.length === 0) {
+                alert('Your cart is empty! Please add items to your cart before checkout.');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Validate required fields
+            const requiredFields = [
+                'fullName', 'email', 'phone', 'address', 
+                'city', 'postalCode', 'country'
+            ];
+            
+            let isValid = true;
+            let firstInvalidField = null;
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    isValid = false;
+                    if (!firstInvalidField) firstInvalidField = field;
+                    
+                    // Add error styling
+                    field.classList.add('border-red-500');
+                } else {
+                    field.classList.remove('border-red-500');
+                }
+            });
+            
+            // Validate email format
+            const emailField = document.getElementById('email');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (emailField.value && !emailRegex.test(emailField.value)) {
+                isValid = false;
+                emailField.classList.add('border-red-500');
+                alert('Please enter a valid email address');
+            }
+            
+            if (!isValid) {
+                if (firstInvalidField) {
+                    firstInvalidField.focus();
+                }
+                alert('Please fill in all required fields marked with *');
+                return;
+            }
+            
+            // If card payment is selected, validate card details
+            if (paymentMethodInput.value === 'card') {
+                const cardFields = ['cardNumber', 'cardHolder', 'expiryDate', 'cvv'];
+                let cardValid = true;
+                
+                cardFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (!field.value.trim()) {
+                        cardValid = false;
+                        field.classList.add('border-red-500');
+                    } else {
+                        field.classList.remove('border-red-500');
+                    }
+                });
+                
+                if (!cardValid) {
+                    alert('Please fill in all credit card details');
+                    return;
+                }
+            }
+            
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Processing...';
+            this.disabled = true;
+            
+            // Simulate processing delay
+            setTimeout(() => {
+                // Clear cart after successful order
+                localStorage.removeItem(CART_STORAGE_KEY);
+                
+                // Generate random order ID
+                const orderId = Math.floor(10000 + Math.random() * 90000);
+                document.getElementById('orderId').textContent = orderId;
+                
+                // Set delivery date (3-7 days from now)
+                const deliveryDate = new Date();
+                deliveryDate.setDate(deliveryDate.getDate() + 5);
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('deliveryDate').textContent = deliveryDate.toLocaleDateString('en-US', options);
+                
+                // Set final total
+                document.getElementById('finalTotal').textContent = `$${window.currentGrandTotal.toFixed(2)}`;
+                
+                // Show confirmation modal
+                orderConfirmationModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                
+                // Reset button
+                this.innerHTML = originalText;
+                this.disabled = false;
+                
+                // Log order details
+                console.log('Order placed successfully!');
+                console.log('Order ID:', orderId);
+                console.log('Total:', window.currentGrandTotal);
+                console.log('Payment Method:', paymentMethodInput.value);
+                
+            }, 2000);
+        });
+        
+        // Close confirmation modal
+        closeConfirmationModal.addEventListener('click', function() {
+            orderConfirmationModal.classList.add('hidden');
+            document.body.style.overflow = '';
+            
+            // In a real app, you might redirect to order details page
+            // For demo, just go back to home page
+            window.location.href = 'index.html';
+        });
+        
+        // Close modal when clicking outside
+        orderConfirmationModal.addEventListener('click', function(e) {
+            if (e.target === orderConfirmationModal) {
+                orderConfirmationModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        });
+        
+        // Form input validation on blur
+        const formInputs = document.querySelectorAll('#checkoutForm input, #checkoutForm select');
+        formInputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.hasAttribute('required') && !this.value.trim()) {
+                    this.classList.add('border-red-500');
+                } else {
+                    this.classList.remove('border-red-500');
+                }
+            });
+        });
+        
+        // Format phone number input
+        const phoneInput = document.getElementById('phone');
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            
+            if (value.length > 0) {
+                value = '+' + value;
+            }
+            
+            e.target.value = value;
+        });
+        
+        // Format credit card number
+        const cardNumberInput = document.getElementById('cardNumber');
+        if (cardNumberInput) {
+            cardNumberInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                // Add space after every 4 digits
+                value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+                
+                e.target.value = value;
+            });
+        }
+        
+        // Initialize page
+        function initPage() {
+            initTheme();
+            updateCartCount();
+            renderCartItems();
+        }
+        
+        // Call initialization when page loads
+        document.addEventListener('DOMContentLoaded', initPage);
+        
+        // Back to top button (for mobile)
+        const backToTopBtn = document.createElement('button');
+        backToTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+        backToTopBtn.className = 'fixed bottom-6 right-6 w-12 h-12 dynamic-bg-primary text-white rounded-full shadow-lg z-40 flex items-center justify-center hidden';
+        backToTopBtn.id = 'backToTopBtn';
+        document.body.appendChild(backToTopBtn);
+        
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('hidden');
+            } else {
+                backToTopBtn.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found | ROYAL SHOP</title>
+    <meta name="description" content="The page you're looking for doesn't exist or has been moved. Return to ROYAL SHOP's homepage.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'royal-blue': '#0056b3',
+                        'royal-gold': '#D4AF37'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .dynamic-primary { color: #0056b3; }
+        .dark .dynamic-primary { color: #D4AF37; }
+        
+        .dynamic-bg-primary { background-color: #0056b3; }
+        .dark .dynamic-bg-primary { background-color: #D4AF37; }
+        
+        .dynamic-border-primary { border-color: #0056b3; }
+        .dark .dynamic-border-primary { border-color: #D4AF37; }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #0056b3, #003d82);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .dark .gradient-text {
+            background: linear-gradient(135deg, #D4AF37, #b8941f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        @media (max-width: 768px) {
+            .content-padding {
+                padding-bottom: 72px;
+            }
+        }
+        
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+    </style>
+</head>
+
+<body class="font-inter bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center">
+                    <h1 class="text-xl sm:text-2xl font-poppins font-bold dynamic-primary">
+                        <span class="mr-1 mb-1.5 inline-block">👑</span>
+                        ROYAL SHOP
+                    </h1>
+                </a>
+
+                <!-- Right side -->
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle"
+                        class="p-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors touch-target flex items-center justify-center">
+                        <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 dynamic-primary"
+                            viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 dynamic-primary hidden"
+                            viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                        </svg>
+                    </button>
+                   
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content-padding min-h-screen flex items-center justify-center px-4 py-8">
+        <div class="container mx-auto max-w-4xl">
+            <div class="text-center">
+                <!-- Error Number -->
+                <div class="mb-6 md:mb-8">
+                    <div class="text-8xl md:text-9xl font-poppins font-bold gradient-text leading-none">
+                        404
+                    </div>
+                    <div class="text-lg text-gray-500 dark:text-gray-400 mt-2">Page Not Found</div>
+                </div>
+
+                <!-- Error Message -->
+                <div class="mb-8 md:mb-12">
+                    <h1 class="text-2xl md:text-3xl font-poppins font-bold mb-4">
+                        Oops! Looks like you're lost
+                    </h1>
+                    <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto text-lg">
+                        The page you're looking for doesn't exist or has been moved. 
+                        Don't worry, let's get you back on track.
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8 md:mb-12">
+                    <a href="index.html"
+                        class="dynamic-bg-primary text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity font-medium text-lg flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        Return to Homepage
+                    </a>
+                    <button onclick="goBack()"
+                        class="px-6 py-3 rounded-lg border-2 dynamic-border-primary text-royal-blue dark:text-royal-gold hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors font-medium text-lg flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Go Back
+                    </button>
+                </div>
+
+                <!-- Helpful Links -->
+                <div class="mb-8">
+                    <p class="text-gray-600 dark:text-gray-300 mb-4">Popular pages you might be looking for:</p>
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        <a href="index.html#categories" class="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                            Shop Categories
+                        </a>
+                        <a href="index.html#featured" class="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                            Featured Products
+                        </a>
+                        <a href="profile.html" class="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                            My Account
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Search Box -->
+                <div class="max-w-md mx-auto mb-8">
+                    <p class="text-gray-600 dark:text-gray-300 mb-3">Search our website:</p>
+                    <div class="relative">
+                        <input type="text" 
+                               placeholder="What are you looking for?"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 dynamic-ring-primary pr-12">
+                        <button class="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 dynamic-bg-primary text-white rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Illustration -->
+                <div class="relative h-64 mb-8">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <!-- Lost icon -->
+                        <div class="relative animate-float">
+                            <div class="w-32 h-32 rounded-full bg-gradient-to-br from-royal-blue/20 to-royal-gold/20 flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 dynamic-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                                          d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 dark:bg-gray-900 py-8 border-t border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="text-center">
+                <h3 class="text-xl font-poppins font-bold dynamic-primary mb-2">ROYAL SHOP</h3>
+                <p class="text-gray-600 dark:text-gray-300 mb-4 max-w-md mx-auto">
+                    Your premium destination for luxury shopping. Experience modern design with royal quality.
+                </p>
+                <div class="flex justify-center space-x-6 mb-6">
+                    <a href="index.html" class="text-gray-600 dark:text-gray-300 hover:dynamic-primary">Home</a>
+                    <a href="#" class="text-gray-600 dark:text-gray-300 hover:dynamic-primary">Help Center</a>
+                    <a href="contact.html" class="text-gray-600 dark:text-gray-300 hover:dynamic-primary">Contact</a>
+                </div>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">
+                    &copy; <span id="currentYear"></span> ROYAL SHOP. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+   
+    <!-- JavaScript -->
+<script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    if (currentTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+    }
+    
+    themeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        if (document.documentElement.classList.contains('dark')) {
+            localStorage.setItem('theme', 'dark');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        } else {
+            localStorage.setItem('theme', 'light');
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+        }
+    });
+
+    // Go back function
+    function goBack() {
+        if (document.referrer && document.referrer.includes(window.location.host)) {
+            window.history.back();
+        } else {
+            window.location.href = 'index.html';
+        }
+    }
+
+    // Search functionality
+    const searchInput = document.querySelector('input[type="text"]');
+    const searchButton = searchInput.nextElementSibling;
+    
+    searchButton.addEventListener('click', () => {
+        const query = searchInput.value.trim();
+        if (query) {
+            alert(`Searching for: "${query}"\n\nThis would redirect to search results in the main application.`);
+            searchInput.value = '';
+        }
+    });
+    
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            searchButton.click();
+        }
+    });
+
+    // Set current year in footer
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Make functions globally available
+    window.goBack = goBack;
+</script>
+</body>
+</html>
